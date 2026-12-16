@@ -25,10 +25,12 @@ no other, and the client never makes a proof for a server that has not shown one
     after the handshake is protected either way: use the method under an encrypted transport, bound to it. The output
     type, `Plaintext`, says so.
 
-!!! danger "Use a random key"
-    A run on the wire, or the answer a server gives anyone who sends message 1, is enough to test guesses at a weak key
-    without contacting either peer again. A random key of 16 bytes or more is out of reach of that; the default
-    `Profile` asks for it.
+!!! danger "Random keys only, not a password of any length"
+    A run on the wire, the answer a server gives anyone who sends it one 18-byte message, and the key's `PeerId` are each
+    enough to test guesses at the key without contacting either peer again. Only a random key (`PskKey::generate`) is out
+    of reach of that: a passphrase of 16 characters passes the default `Profile` and is not. `min_key_bytes` measures
+    length, not entropy. For a secret a person types, use the PAKE PIN pairing of
+    [coqui-peer](https://boriken-dev.github.io/coqui-peer/) (`Pairing::pin`).
 
 !!! warning "A host that dials and listens with one key can be sent its own connection"
     If an attacker redirects a connection from host A to A's own listener, both proofs hold and both ends get the same id; a

@@ -13,8 +13,10 @@ crate computes it for callers that keep their own framing. See the
 > **Status: unreleased.** The wire and the API may change at any commit. **This method authenticates a key and does not
 > protect the channel.** It encrypts nothing: its output is [`Plaintext`], and what follows the handshake travels as the
 > caller sends it. Without a channel binding a relay can pass the three messages between two honest peers and own the
-> connection, so use it under an encrypted transport, bound to it with `PskHandshake::bind`. **A key that a person
-> chose can be guessed offline** from one run on the wire: use a random key.
+> connection, so use it under an encrypted transport, bound to it with `PskHandshake::bind`. **Random keys only
+> (`PskKey::generate`), not a password of any length.** Anyone who watches a run, or sends one 18-byte message to a server,
+> gets an HMAC to test guesses against, and so does anyone who sees the key's `PeerId`. For a secret a person types, use a
+> PAKE: the PIN pairing of [`coqui-peer`](https://github.com/Boriken-Dev/coqui-peer) (`Pairing::pin`).
 
 ## Features
 

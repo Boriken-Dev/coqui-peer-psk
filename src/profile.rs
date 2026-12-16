@@ -48,8 +48,10 @@ impl core::error::Error for Outside {}
 /// Which keys a side accepts as its own: named data a person edits, and what happens to a key
 /// outside it.
 ///
-/// The default profile asks for 16 bytes, 128 bits, which a key that is random can reach and a
-/// word cannot. A key of any length except none is a profile away:
+/// The default profile asks for 16 bytes. `min_key_bytes` measures length, **not entropy**: a
+/// passphrase of 16 characters passes it and can be guessed offline from one run, or from the
+/// key's id. Use random keys only ([`PskKey::generate`]); for a secret a person types, use
+/// `coqui-peer`'s PAKE pairing. A key of any length except none is a profile away:
 ///
 /// ```
 /// use coqui_peer_psk::{Profile, PskKey};

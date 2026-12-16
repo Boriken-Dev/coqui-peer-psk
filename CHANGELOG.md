@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **`PskKey`**: never empty, zeroed on drop, `Debug` prints `PskKey(<redacted>)`. `peer_id` is `sha256:` and the hex SHA-256 of
   `HMAC-SHA256(key, "coqui-peer-psk v1 key id")`, the same for every holder of the key.
 - **`Profile`** names the fewest key bytes a side accepts (16 by default); `OnOutside` says whether a shorter key is
-  refused at `PskBuilder::build` (`Error::OutsideProfile`) or reported in `Plaintext::outside`.
+  refused at `PskBuilder::build` (`Error::OutsideProfile`) or reported in `Plaintext::outside`. The minimum measures length, not entropy: use random keys only.
 - **Purpose and channel binding.** `PskBuilder::purpose(bytes)` and `PskHandshake::bind(bytes)` mix an application label and
   a value of the caller's transport into both proofs, each as a length-prefixed field, empty for none. With both empty the
   proofs are guatiao's. With either set they are not, under this crate's own labels, so a run that uses one does not

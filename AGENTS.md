@@ -93,8 +93,9 @@ pub const DEFAULT_MIN_KEY_BYTES: usize = 16;
 How short a key may be is data a person edits (`profile.min_key_bytes = 8`), not a constant of the crate. The profile is applied
 to this side's own key once, at `PskBuilder::build`: under `Refuse` a shorter key is `Error::OutsideProfile(Outside)` and no
 method exists; under `Report` the method is built and every run's `Plaintext::outside` lists it. `setting` is `key_bytes`;
-`Outside`'s `Display` reads `outside profile P: key_bytes is N; P accepts at least M`. The default's 16 bytes is what a
-random key needs, not what a memorable one does: a word of that length is still guessable offline.
+`Outside`'s `Display` reads `outside profile P: key_bytes is N; P accepts at least M`. `min_key_bytes` measures length, **not entropy**: a
+16-character passphrase passes the default and is guessable offline. Random keys only (`PskKey::generate`); for a secret a person
+types, use `coqui-peer`'s PAKE pairing (`Pairing::pin`).
 
 ## Guatiao's proofs (`coqui_peer_psk::{server_proof, client_proof, proof, verify, Side}`)
 
@@ -140,7 +141,8 @@ clause and never quotes a key, a proof or a nonce. A handshake is over after an 
 - The handshake authenticates the holder of a key and does not protect the channel: no encryption, no session key. Without a channel
   binding a relay can forward it between two honest peers and own the connection; with one it is refused, but later messages are
   still plaintext. Run it under an encrypted transport, bound to it.
-- A weak key is guessable offline from one observed run, or from the answer a server gives anyone who sends message 1. Use random keys.
+- A weak key is guessable offline from one observed run, from the answer a server gives anyone who sends it message 1, or from the
+  key's id. Random keys only, not a password of any length: `Profile::min_key_bytes` is length, not entropy.
 - A server answers any message 1 with one HMAC and 50 bytes; bound connections and time in the host.
 - **A host that dials and listens with one key can be made to dial itself** (a "Selfie" reflection: both proofs hold, both ends
   get the same id, and a binding does not help). Name the server in the purpose, set by each server to its own name and by each

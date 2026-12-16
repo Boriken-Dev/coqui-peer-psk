@@ -115,9 +115,10 @@ pre-shared keys, RFC 9257). Three mitigations, strongest first:
 - **A host that dials and listens with one key can be made to dial itself** (see "Reflection").
 - **Cannot tell holders of one key apart.** Everyone with the key is one peer. A key shared by many is as good as its
   least careful holder; a key for each pair of peers is the way to know which one is on the other end.
-- **A weak key is guessable offline.** Anyone who sees one run, or sends message 1 to a server and keeps its answer, can test
-  a guess at the key against the proof without further contact. Use a random key of 16 bytes or more (the default profile's
-  minimum).
+- **Random keys only, not a password of any length.** Anyone who sees one run, who sends one 18-byte message 1 to a server and
+  keeps its answer, or who sees the key's id, can test guesses at the key without further contact. A random key
+  (`PskKey::generate`) is out of reach of that; a passphrase of 16 characters passes the default profile and is not, since
+  `min_key_bytes` measures length, not entropy. For a secret a person types, use a PAKE (`coqui-peer`'s PIN pairing).
 - **The server answers anyone.** Message 1 is not authenticated, so a server computes one HMAC and sends 50 bytes for each. Bound
   connections and time in the host.
 - **No server-chosen key.** A server holds one key, and the client does not name which: message 1 carries only a nonce. A
