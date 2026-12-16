@@ -1,0 +1,108 @@
+pub mod coqui_peer_psk
+pub use coqui_peer_psk::Established
+pub use coqui_peer_psk::MessageTransport
+pub use coqui_peer_psk::Method
+pub use coqui_peer_psk::PeerId
+pub use coqui_peer_psk::Random
+#[non_exhaustive] pub enum coqui_peer_psk::Error
+pub coqui_peer_psk::Error::BadProof
+pub coqui_peer_psk::Error::EmptyKey
+pub coqui_peer_psk::Error::Malformed
+pub coqui_peer_psk::Error::OutsideProfile(coqui_peer_psk::Outside)
+pub coqui_peer_psk::Error::Random
+pub coqui_peer_psk::Error::State
+pub coqui_peer_psk::Error::TooLong
+impl core::error::Error for coqui_peer_psk::Error
+pub fn coqui_peer_psk::Error::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Display for coqui_peer_psk::Error
+pub fn coqui_peer_psk::Error::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+#[non_exhaustive] pub enum coqui_peer_psk::OnOutside
+pub coqui_peer_psk::OnOutside::Refuse
+pub coqui_peer_psk::OnOutside::Report
+#[non_exhaustive] pub enum coqui_peer_psk::Side
+pub coqui_peer_psk::Side::Client
+pub coqui_peer_psk::Side::Server
+#[non_exhaustive] pub struct coqui_peer_psk::Outside
+pub coqui_peer_psk::Outside::accepts: alloc::string::String
+pub coqui_peer_psk::Outside::profile: alloc::string::String
+pub coqui_peer_psk::Outside::setting: &'static str
+pub coqui_peer_psk::Outside::value: alloc::string::String
+impl core::error::Error for coqui_peer_psk::Outside
+impl core::fmt::Display for coqui_peer_psk::Outside
+pub fn coqui_peer_psk::Outside::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+#[non_exhaustive] pub struct coqui_peer_psk::Plaintext
+pub coqui_peer_psk::Plaintext::bound: bool
+pub coqui_peer_psk::Plaintext::outside: alloc::vec::Vec<coqui_peer_psk::Outside>
+#[non_exhaustive] pub struct coqui_peer_psk::Profile
+pub coqui_peer_psk::Profile::min_key_bytes: usize
+pub coqui_peer_psk::Profile::name: alloc::string::String
+pub coqui_peer_psk::Profile::on_outside: coqui_peer_psk::OnOutside
+impl coqui_peer_psk::Profile
+pub fn coqui_peer_psk::Profile::check_key(&self, &coqui_peer_psk::PskKey) -> core::result::Result<core::option::Option<coqui_peer_psk::Outside>, coqui_peer_psk::Error>
+pub fn coqui_peer_psk::Profile::named(impl core::convert::Into<alloc::string::String>) -> Self
+impl core::default::Default for coqui_peer_psk::Profile
+pub fn coqui_peer_psk::Profile::default() -> Self
+pub struct coqui_peer_psk::Psk(_)
+impl coqui_peer_psk::Psk
+pub fn coqui_peer_psk::Psk::builder(coqui_peer_psk::PskKey) -> coqui_peer_psk::PskBuilder
+pub fn coqui_peer_psk::Psk::peer_id(&self) -> coqui_peer::id::PeerId
+pub fn coqui_peer_psk::Psk::profile(&self) -> &coqui_peer_psk::Profile
+pub fn coqui_peer_psk::Psk::purpose(&self) -> &[u8]
+impl coqui_peer::method::Method for coqui_peer_psk::Psk
+pub type coqui_peer_psk::Psk::Handshake = coqui_peer_psk::PskHandshake
+pub fn coqui_peer_psk::Psk::initiate(&self) -> core::result::Result<coqui_peer_psk::PskHandshake, coqui_peer_psk::Error>
+pub fn coqui_peer_psk::Psk::name(&self) -> &'static str
+pub fn coqui_peer_psk::Psk::respond(&self, core::option::Option<core::net::socket_addr::SocketAddr>) -> core::result::Result<coqui_peer_psk::PskHandshake, coqui_peer_psk::Error>
+impl core::fmt::Debug for coqui_peer_psk::Psk
+pub fn coqui_peer_psk::Psk::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct coqui_peer_psk::PskBuilder
+impl coqui_peer_psk::PskBuilder
+pub fn coqui_peer_psk::PskBuilder::build(self) -> core::result::Result<coqui_peer_psk::Psk, coqui_peer_psk::Error>
+pub fn coqui_peer_psk::PskBuilder::profile(self, coqui_peer_psk::Profile) -> Self
+pub fn coqui_peer_psk::PskBuilder::purpose(self, impl core::convert::Into<alloc::vec::Vec<u8>>) -> Self
+pub fn coqui_peer_psk::PskBuilder::random(self, coqui_peer::random::Random) -> Self
+impl core::fmt::Debug for coqui_peer_psk::PskBuilder
+pub fn coqui_peer_psk::PskBuilder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct coqui_peer_psk::PskHandshake
+impl coqui_peer_psk::PskHandshake
+pub fn coqui_peer_psk::PskHandshake::bind(self, &[u8]) -> core::result::Result<Self, coqui_peer_psk::Error>
+impl coqui_peer::method::Handshake for coqui_peer_psk::PskHandshake
+pub type coqui_peer_psk::PskHandshake::Error = coqui_peer_psk::Error
+pub type coqui_peer_psk::PskHandshake::Output = coqui_peer_psk::Plaintext
+pub fn coqui_peer_psk::PskHandshake::finish(self) -> core::result::Result<coqui_peer::method::Established<coqui_peer_psk::Plaintext>, coqui_peer_psk::Error>
+pub fn coqui_peer_psk::PskHandshake::framing(&self) -> coqui_peer::method::Framing
+pub fn coqui_peer_psk::PskHandshake::is_complete(&self) -> bool
+pub fn coqui_peer_psk::PskHandshake::receive(&mut self, &[u8]) -> core::result::Result<(), coqui_peer_psk::Error>
+pub fn coqui_peer_psk::PskHandshake::transmit(&mut self) -> core::result::Result<core::option::Option<alloc::vec::Vec<u8>>, coqui_peer_psk::Error>
+impl core::fmt::Debug for coqui_peer_psk::PskHandshake
+pub fn coqui_peer_psk::PskHandshake::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct coqui_peer_psk::PskKey(_)
+impl coqui_peer_psk::PskKey
+pub fn coqui_peer_psk::PskKey::as_bytes(&self) -> &[u8]
+pub fn coqui_peer_psk::PskKey::byte_len(&self) -> usize
+pub fn coqui_peer_psk::PskKey::from_vec(alloc::vec::Vec<u8>) -> core::result::Result<Self, coqui_peer_psk::Error>
+pub fn coqui_peer_psk::PskKey::generate() -> core::result::Result<Self, coqui_peer_psk::Error>
+pub fn coqui_peer_psk::PskKey::generate_with(&coqui_peer::random::Random) -> core::result::Result<Self, coqui_peer_psk::Error>
+pub fn coqui_peer_psk::PskKey::new(&[u8]) -> core::result::Result<Self, coqui_peer_psk::Error>
+pub fn coqui_peer_psk::PskKey::peer_id(&self) -> coqui_peer::id::PeerId
+impl core::fmt::Debug for coqui_peer_psk::PskKey
+pub fn coqui_peer_psk::PskKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl zeroize::Zeroize for coqui_peer_psk::PskKey
+pub fn coqui_peer_psk::PskKey::zeroize(&mut self)
+impl zeroize::ZeroizeOnDrop for coqui_peer_psk::PskKey
+pub const coqui_peer_psk::BOUND_CLIENT_LABEL: &[u8]
+pub const coqui_peer_psk::BOUND_SERVER_LABEL: &[u8]
+pub const coqui_peer_psk::CLIENT_LABEL: &[u8]
+pub const coqui_peer_psk::DEFAULT_MIN_KEY_BYTES: usize
+pub const coqui_peer_psk::GENERATED_KEY_BYTES: usize
+pub const coqui_peer_psk::KEY_ID_LABEL: &[u8]
+pub const coqui_peer_psk::MAX_HANDSHAKE_MESSAGE: usize
+pub const coqui_peer_psk::METHOD: &str
+pub const coqui_peer_psk::NONCE_LEN: usize
+pub const coqui_peer_psk::PROOF_LEN: usize
+pub const coqui_peer_psk::SERVER_LABEL: &[u8]
+pub fn coqui_peer_psk::client_proof(&coqui_peer_psk::PskKey, &[u8; 16], &[u8; 16]) -> [u8; 32]
+pub fn coqui_peer_psk::proof(coqui_peer_psk::Side, &coqui_peer_psk::PskKey, &[u8; 16], &[u8; 16]) -> [u8; 32]
+pub fn coqui_peer_psk::random() -> coqui_peer::random::Random
+pub fn coqui_peer_psk::server_proof(&coqui_peer_psk::PskKey, &[u8; 16], &[u8; 16]) -> [u8; 32]
+pub fn coqui_peer_psk::verify(coqui_peer_psk::Side, &coqui_peer_psk::PskKey, &[u8; 16], &[u8; 16], &[u8]) -> bool

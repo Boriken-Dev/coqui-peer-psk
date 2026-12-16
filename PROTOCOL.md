@@ -1,0 +1,111 @@
+# The coqui-peer-psk wire, version 1
+
+Two peers prove to each other that they hold one pre-shared key, by HMAC-SHA256 over a label and both nonces. Three
+messages, message-framed: each is one message of the transport (over a stream, the four-byte big-endian length of
+`coqui-peer`'s `drive_stream` goes in front of it). Nothing is encrypted. The initiator of a handshake is the **client**
+and the responder is the **server**.
+
+The proofs are those of the `trusted` level of guatiao's remote link (`docs/remote.md`, "The handshake"); the messages
+are not guatiao's frames. A caller that keeps guatiao's frames computes the same proofs with `server_proof`, `client_proof`
+and `verify`.
+
+## Messages
+
+Every message starts with the version byte `01` and a tag, and has exactly one length. A message that is longer than 50
+bytes, has another version or tag, is cut short, or has bytes after its last field is refused. There are no variable
+fields.
+
+| # | From | Bytes | Length |
+| --- | --- | --- | --- |
+| 1 | client | `01 01`, `client_nonce` (16) | 18 |
+| 2 | server | `01 02`, `server_nonce` (16), `server_proof` (32) | 50 |
+| 3 | client | `01 03`, `client_proof` (32) | 34 |
+
+A **nonce** is 16 bytes from the sender's random source, fresh for each handshake. A **proof** is the whole 32-byte
+HMAC-SHA256 output.
+
+## The proofs
+
+With neither a purpose nor a binding (the default), the proofs are guatiao's, byte for byte:
+
+```
+server_proof = HMAC-SHA256(key, "guatiao-remote server" || client_nonce || server_nonce)
+client_proof = HMAC-SHA256(key, "guatiao-remote client" || client_nonce || server_nonce)
+```
+
+The labels are ASCII, 21 bytes each, with no length and no terminator. The two proofs cover the same nonces and differ by the
+label, so neither can stand in for the other.
+
+With a **purpose**, a **binding** or both (see below), the proofs are:
+
+```
+server_proof = HMAC-SHA256(key, "coqui-peer-psk v1 server" || client_nonce || server_nonce
+                                || u32be(len(purpose)) || purpose || u32be(len(binding)) || binding)
+client_proof = the same under "coqui-peer-psk v1 client"
+```
+
+This is **not guatiao's proof**: a run in which one end has a purpose or a binding and the other has none fails with
+`Error::BadProof`, and so does a run against a guatiao peer. There is no flag on the wire and no negotiation; the two ends
+agree out of band, as they agree on the key. The labels differ from guatiao's and the field lengths are prefixed, so no
+input of one form is an input of the other, and a purpose cannot be taken for a binding or the reverse. A purpose or binding
+of 4 GiB or more is refused (`Error::TooLong`).
+
+### Purpose
+
+A side may be given a **purpose**: an application label, such as `"example.org file sync"`, mixed into both proofs and never
+sent. Both ends must hold the same bytes, so a proof made for one use fails for another that holds a different label.
+
+### Channel binding
+
+A side may be given a **binding**: bytes both ends can read from the transport they run on, such as a TLS exporter value or
+Noise's handshake hash. It is mixed into both proofs and never sent. The empty string means none; a present binding of any
+bytes, including four zero bytes, differs from none. A relay joining two channels, each end reading its own channel's value,
+cannot pass the messages along: the values differ and no message it can build verifies. A binding binds the proof to a
+channel, not the channel to anyone: it helps only when each end reads the value from the channel it terminates itself.
+
+## Order of checks
+
+- The server, on message 1: reads the client's nonce, draws its own, and sends message 2. It has checked nothing: any peer
+  that sends 18 bytes is answered.
+- The client, on message 2: refuses the server's nonce when it equals its own, then compares the server's proof with its
+  own computation in constant time, and **only then makes its proof**. A proof that does not hold ends the run, and nothing
+  more is sent.
+- The server, on message 3: compares the client's proof in constant time. A proof that does not hold ends the run.
+
+A handshake that returned an error is over: nothing it had queued leaves, `transmit` is `Error::State` and a later
+`receive` is refused.
+
+## Identity
+
+A pre-shared key has no public key, so the id names the key:
+
+```
+id = "sha256:" || hex(SHA-256(HMAC-SHA256(key, "coqui-peer-psk v1 key id")))
+```
+
+Every holder of the key has this id, on both ends of a run, so `Established::peer` is the same value on both sides. The id
+does not contain the key and is not a hash of it, but a key that a person chose can be guessed against it, as against any
+proof on the wire. `Established::key` is `None`: there is no public key material for a `TrustStore`, and the crate neither
+pairs nor stores peers.
+
+## What this does not do
+
+- **Authenticates the holder of a key; does not protect the channel.** No encryption and no session key. Without a channel
+  binding, whoever carries the three messages can forward them unchanged between two honest peers and then send or read
+  anything on the connection as either side. With a binding the relay is refused, but everything after the handshake is still
+  plaintext and unauthenticated: this method belongs under an encrypted transport and bound to it.
+- **Cannot tell holders of one key apart.** Everyone with the key is one peer. A key shared by many is as good as its
+  least careful holder; a key for each pair of peers is the way to know which one is on the other end.
+- **A weak key is guessable offline.** Anyone who sees one run, or sends message 1 to a server and keeps its answer, can test
+  a guess at the key against the proof without further contact. Use a random key of 16 bytes or more (the default profile's
+  minimum).
+- **The server answers anyone.** Message 1 is not authenticated, so a server computes one HMAC and sends 50 bytes for each. Bound
+  connections and time in the host.
+- **No server-chosen key.** A server holds one key, and the client does not name which: message 1 carries only a nonce. A
+  host with several keys runs several methods on several endpoints.
+- **The client finishes first.** It completes when it has sent message 3 and does not learn whether the server accepted it; a
+  server that refuses it is seen as a closed connection.
+- **Keys longer than the hash's block are hashed first** (HMAC's definition), so a key `K` of more than 64 bytes and the 32
+  bytes `SHA-256(K)` make the same proofs.
+- **No forward secrecy and no downgrade negotiation**: there is no key exchange, and a run has one proof form.
+- **HMAC-SHA256 is the underlying crates'**; this protocol has had no outside review and no formal model.
