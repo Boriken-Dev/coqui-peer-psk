@@ -3,6 +3,7 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 use core::fmt;
 use core::net::SocketAddr;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use coqui_peer::{Established, Framing, Handshake, Method, Random};
 
@@ -47,6 +48,31 @@ struct Config {
     random: Random,
     purpose: Vec<u8>,
     outside: Vec<Outside>,
+    /// The nonces of the client handshakes this method has started and not yet ended.
+    outstanding: Mutex<Vec<[u8; NONCE_LEN]>>,
+}
+
+impl Config {
+    fn outstanding(&self) -> MutexGuard<'_, Vec<[u8; NONCE_LEN]>> {
+        self.outstanding
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// A client handshake's nonce in its method's list, until the handshake is dropped.
+struct Pending {
+    config: Arc<Config>,
+    nonce: [u8; NONCE_LEN],
+}
+
+impl Drop for Pending {
+    fn drop(&mut self) {
+        let mut list = self.config.outstanding();
+        if let Some(at) = list.iter().position(|nonce| *nonce == self.nonce) {
+            list.swap_remove(at);
+        }
+    }
 }
 
 /// The pre-shared-key method: a [`PskKey`] and the [`Profile`] it was compared with. Cloning
@@ -125,6 +151,7 @@ impl PskBuilder {
             random: self.random.unwrap_or_else(random),
             purpose: self.purpose,
             outside,
+            outstanding: Mutex::new(Vec::new()),
         })))
     }
 }
@@ -194,7 +221,16 @@ impl Method for Psk {
     /// [`Error::Random`] when the generator fails.
     fn initiate(&self) -> Result<PskHandshake, Error> {
         let client_nonce = nonce(&self.0.random)?;
-        let mut handshake = PskHandshake::new(self.0.clone(), State::AwaitAnswer { client_nonce });
+        self.0.outstanding().push(client_nonce);
+        let pending = Pending {
+            config: self.0.clone(),
+            nonce: client_nonce,
+        };
+        let mut handshake = PskHandshake::new(
+            self.0.clone(),
+            State::AwaitAnswer { client_nonce },
+            Some(pending),
+        );
         handshake
             .outbound
             .push_back(message(OFFER, &[&client_nonce]));
@@ -208,7 +244,7 @@ impl Method for Psk {
     ///
     /// None: this side has only to wait for a message.
     fn respond(&self, _source: Option<SocketAddr>) -> Result<PskHandshake, Error> {
-        Ok(PskHandshake::new(self.0.clone(), State::AwaitOffer))
+        Ok(PskHandshake::new(self.0.clone(), State::AwaitOffer, None))
     }
 }
 
@@ -238,11 +274,14 @@ pub struct PskHandshake {
     binding: Vec<u8>,
     outbound: VecDeque<Vec<u8>>,
     result: Option<Plaintext>,
+    /// Keeps a client's nonce in its method's list while the handshake lives.
+    _pending: Option<Pending>,
 }
 
 impl PskHandshake {
-    const fn new(config: Arc<Config>, state: State) -> Self {
+    fn new(config: Arc<Config>, state: State, pending: Option<Pending>) -> Self {
         Self {
+            _pending: pending,
             config,
             state,
             binding: Vec::new(),
@@ -288,6 +327,11 @@ impl PskHandshake {
         match core::mem::replace(&mut self.state, State::Failed) {
             State::AwaitOffer => {
                 let client_nonce = read_offer(input)?;
+                // An offer carrying the nonce of a client this method has under way came from that
+                // client: the connection was sent back to its own host (a "Selfie" reflection).
+                if config.outstanding().contains(&client_nonce) {
+                    return Err(Error::Malformed);
+                }
                 let server_nonce = nonce(&config.random)?;
                 let proof = run_proof(
                     Side::Server,
@@ -306,7 +350,9 @@ impl PskHandshake {
             }
             State::AwaitAnswer { client_nonce } => {
                 let (server_nonce, given) = read_answer(input)?;
-                // A server that repeats the client's nonce is a reflection of its own message.
+                // A server nonce equal to the client's is the client's own message sent back; a
+                // distinct label would fail its proof, and this keeps the echo from being read as a
+                // fresh nonce.
                 if server_nonce == client_nonce {
                     return Err(Error::Malformed);
                 }

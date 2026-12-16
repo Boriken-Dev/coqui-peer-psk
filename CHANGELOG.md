@@ -26,3 +26,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   proofs are guatiao's. With either set they are not, under this crate's own labels, so a run that uses one does not
   interoperate with guatiao's. Two ends with different values fail with `Error::BadProof`; `Plaintext::bound` reports a
   binding.
+- **Reflection guard.** A `Psk` refuses (`Error::Malformed`) an offer that carries the nonce of one of its own client
+  handshakes still under way, so a connection redirected to the dialing host's own listener fails in process. Another
+  process is not covered: name the server in the purpose, or use a key for each direction (`PROTOCOL.md`, "Reflection").

@@ -30,6 +30,12 @@ no other, and the client never makes a proof for a server that has not shown one
     without contacting either peer again. A random key of 16 bytes or more is out of reach of that; the default
     `Profile` asks for it.
 
+!!! warning "A host that dials and listens with one key can be sent its own connection"
+    If an attacker redirects a connection from host A to A's own listener, both proofs hold and both ends get the same id; a
+    binding does not help, because both ends terminate the one channel. Name the server in the purpose (each server its own
+    name, each client the server it means) or use a key for each direction. A `Psk` also refuses, in process, an offer
+    carrying the nonce of one of its own client handshakes under way; it cannot see another process.
+
 ## One id for every holder
 
 A pre-shared key has no public key, and everyone who holds it is the same peer. The id is `sha256:` and the hex

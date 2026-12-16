@@ -26,7 +26,8 @@ HMAC-SHA256 output.
 
 ## The proofs
 
-With neither a purpose nor a binding (the default), the proofs are guatiao's, byte for byte:
+With neither a purpose nor a binding, the proofs are guatiao's, byte for byte. That form has no domain separation of
+its own, so **set a purpose unless the peer is guatiao**:
 
 ```
 server_proof = HMAC-SHA256(key, "guatiao-remote server" || client_nonce || server_nonce)
@@ -67,6 +68,8 @@ channel, not the channel to anyone: it helps only when each end reads the value 
 
 - The server, on message 1: reads the client's nonce, draws its own, and sends message 2. It has checked nothing: any peer
   that sends 18 bytes is answered.
+- The server, on message 1, also refuses a nonce that a client handshake of the same `Psk` in this process is still using
+  (see "Reflection"). Nothing else is checked.
 - The client, on message 2: refuses the server's nonce when it equals its own, then compares the server's proof with its
   own computation in constant time, and **only then makes its proof**. A proof that does not hold ends the run, and nothing
   more is sent.
@@ -88,12 +91,28 @@ does not contain the key and is not a hash of it, but a key that a person chose 
 proof on the wire. `Established::key` is `None`: there is no public key material for a `TrustStore`, and the crate neither
 pairs nor stores peers.
 
+## Reflection
+
+A host that both dials and listens with one key can be sent its own connection: A dials B, an attacker redirects the
+connection to A's own listener, and both proofs hold, because both ends hold the key. Both ends get the same
+`Established::peer`, and a binding does not help, since both ends terminate the one channel (the "Selfie" attack on TLS
+pre-shared keys, RFC 9257). Three mitigations, strongest first:
+
+1. **Name the server in the purpose**, set by each server to its own name and by each client to the name of the server it
+   means (`"example.org file sync server-b"`). A redirected client then expects `server-b` and the listener proves
+   `server-a`, and the run fails with `Error::BadProof` before the client proves anything.
+2. **A key for each direction**: one key for A dialing and another for A listening.
+3. **The in-process guard**: a `Psk` keeps the nonces of the client handshakes it has started and not ended, and its
+   `respond` refuses (`Error::Malformed`) an offer that carries one. It sees only the same `Psk` (and its clones) in one
+   process; a listener of another process or host is not covered, so it is a backstop for 1 and 2, not a replacement.
+
 ## What this does not do
 
 - **Authenticates the holder of a key; does not protect the channel.** No encryption and no session key. Without a channel
   binding, whoever carries the three messages can forward them unchanged between two honest peers and then send or read
   anything on the connection as either side. With a binding the relay is refused, but everything after the handshake is still
   plaintext and unauthenticated: this method belongs under an encrypted transport and bound to it.
+- **A host that dials and listens with one key can be made to dial itself** (see "Reflection").
 - **Cannot tell holders of one key apart.** Everyone with the key is one peer. A key shared by many is as good as its
   least careful holder; a key for each pair of peers is the way to know which one is on the other end.
 - **A weak key is guessable offline.** Anyone who sees one run, or sends message 1 to a server and keeps its answer, can test

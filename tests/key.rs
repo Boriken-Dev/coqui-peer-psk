@@ -66,7 +66,8 @@ fn debug_shows_no_key_anywhere() {
     let psk = builder(&key).purpose(&b"a label"[..]).build().unwrap();
     let mut dialing = psk.initiate().unwrap().bind(b"a binding").unwrap();
     let first = dialing.transmit().unwrap().unwrap();
-    let mut listening = psk.respond(None).unwrap();
+    let other = builder(&key).purpose(&b"a label"[..]).build().unwrap();
+    let mut listening = other.respond(None).unwrap();
     listening.receive(&first).unwrap();
     let shown = [
         format!("{key:?}"),
@@ -182,7 +183,11 @@ fn a_profile_that_reports_lists_the_key_in_the_output_instead_of_refusing() {
         .profile(profile)
         .build()
         .unwrap();
-    let result = run(&psk, &psk);
+    let other = Psk::builder(short.clone())
+        .profile(psk.profile().clone())
+        .build()
+        .unwrap();
+    let result = run(&psk, &other);
     let outside = &result.dialer.unwrap().session.outside;
     assert_eq!(outside.len(), 1);
     assert_eq!(outside[0].profile, "report");

@@ -124,7 +124,8 @@ interoperate with a peer that does not, nor with guatiao's own handshake. The bi
 serves many channels; `bind` is refused (`Error::State`) once this side has received its first message (the answer, for a
 client), and a value of 4 GiB or more is `Error::TooLong`. `Plaintext::bound` says whether a run was bound, for a caller that
 requires it. **Without a binding the method authenticates the key and does not protect the channel**: a relay can pass the three
-messages between two honest peers and then own the connection. With one, the relay is refused, but nothing after the
+messages between two honest peers and then own the connection. With one, a relay between two channels is refused (a
+connection redirected to the dialer's own listener is not: see the gotchas), but nothing after the
 handshake is encrypted, so use the method under an encrypted transport and bound to it.
 
 ## Errors (`coqui_peer_psk::Error`)
@@ -141,6 +142,10 @@ clause and never quotes a key, a proof or a nonce. A handshake is over after an 
   still plaintext. Run it under an encrypted transport, bound to it.
 - A weak key is guessable offline from one observed run, or from the answer a server gives anyone who sends message 1. Use random keys.
 - A server answers any message 1 with one HMAC and 50 bytes; bound connections and time in the host.
+- **A host that dials and listens with one key can be made to dial itself** (a "Selfie" reflection: both proofs hold, both ends
+  get the same id, and a binding does not help). Name the server in the purpose, set by each server to its own name and by each
+  client to the server it means, or use a key for each direction. A `Psk` also refuses, in process, an offer carrying the nonce of
+  one of its own client handshakes still under way (`Error::Malformed`); that does not see another process.
 - The id names the key: everyone who holds it is one peer, on both ends, and `Established::key` is `None`.
 - One key per method; message 1 names none, so a host with several keys serves them on separate endpoints.
 - A purpose or a binding changes the proof: it is not guatiao-compatible, and a mismatch is `BadProof`, never a fallback.
