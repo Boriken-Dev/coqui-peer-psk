@@ -83,7 +83,6 @@ fn a_proof_does_not_verify_for_the_other_side_key_or_nonces() {
 
 struct Recorded {
     key: PskKey,
-    key_id: String,
     client_nonce: Vec<u8>,
     server_nonce: Vec<u8>,
     runs: Vec<Value>,
@@ -93,7 +92,6 @@ fn recorded() -> Recorded {
     let vectors = read("exchange.json");
     Recorded {
         key: key(&unhex(vectors["key"].as_str().unwrap())),
-        key_id: vectors["key_id"].as_str().unwrap().to_owned(),
         client_nonce: unhex(vectors["client_nonce"].as_str().unwrap()),
         server_nonce: unhex(vectors["server_nonce"].as_str().unwrap()),
         runs: vectors["runs"].as_array().unwrap().clone(),
@@ -147,8 +145,9 @@ fn the_recorded_exchanges_are_what_the_crate_sends() {
             "{name}"
         );
         let (dialer, listener) = (result.dialer.unwrap(), result.listener.unwrap());
-        assert_eq!(dialer.peer.to_string(), recorded.key_id, "{name}");
-        assert_eq!(listener.peer.to_string(), recorded.key_id, "{name}");
+        let id = run["key_id"].as_str().unwrap();
+        assert_eq!(dialer.peer.to_string(), id, "{name}");
+        assert_eq!(listener.peer.to_string(), id, "{name}");
         assert!(dialer.key.is_none() && listener.key.is_none(), "{name}");
     }
 }

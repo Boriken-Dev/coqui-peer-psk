@@ -41,7 +41,8 @@ no other, and the client never makes a proof for a server that has not shown one
 ## One id for every holder
 
 A pre-shared key has no public key, and everyone who holds it is the same peer. The id is `sha256:` and the hex
-SHA-256 of an HMAC of a fixed label under the key: the same on both ends, never the key and not a hash of it. A host that
+SHA-256 of an HMAC of a fixed label under the key: the same on both ends, never the key and not a hash of it. With a purpose it is derived with the purpose too, so one key used
+for two purposes is two peers. A host that
 needs to tell peers apart uses a key for each pair. The method has no public key material, so `Established::key` is
 `None` and nothing here pairs peers.
 

@@ -25,6 +25,6 @@ pub use key::{GENERATED_KEY_BYTES, PskKey};
 pub use profile::{DEFAULT_MIN_KEY_BYTES, OnOutside, Outside, Profile};
 pub use proof::{
     BOUND_CLIENT_LABEL, BOUND_SERVER_LABEL, CLIENT_LABEL, KEY_ID_LABEL, NONCE_LEN, PROOF_LEN,
-    SERVER_LABEL, Side, client_proof, proof, server_proof, verify,
+    PURPOSE_ID_LABEL, SERVER_LABEL, Side, client_proof, proof, server_proof, verify,
 };
 pub use wire::MAX_HANDSHAKE_MESSAGE;

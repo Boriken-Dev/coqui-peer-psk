@@ -5,7 +5,7 @@ use coqui_peer::{PeerId, Random};
 use zeroize::{ZeroizeOnDrop, Zeroizing};
 
 use crate::error::Error;
-use crate::proof::{self, KEY_ID_LABEL};
+use crate::proof::{self, KEY_ID_LABEL, PURPOSE_ID_LABEL, checked_len};
 
 /// The length of a key [`PskKey::generate`] makes.
 pub const GENERATED_KEY_BYTES: usize = 32;
@@ -93,6 +93,23 @@ impl PskKey {
     pub fn peer_id(&self) -> PeerId {
         let tag = Zeroizing::new(proof::mac(self, &[KEY_ID_LABEL]));
         PeerId::of(&*tag)
+    }
+
+    /// The id of this key used for `purpose`. With no purpose it is [`peer_id`](Self::peer_id);
+    /// with one it is `sha256:` and the hex SHA-256 of `HMAC-SHA256(key, "coqui-peer-psk v1
+    /// purpose id" || u32 length || purpose)`, so one key used for two purposes is two peers, and
+    /// the id a [`Psk`](crate::Psk) with a purpose reports is not the id of the bare key.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::TooLong`] for a purpose of 4 GiB or more.
+    pub fn peer_id_for(&self, purpose: &[u8]) -> Result<PeerId, Error> {
+        if purpose.is_empty() {
+            return Ok(self.peer_id());
+        }
+        let length = checked_len(purpose.len())?.to_be_bytes();
+        let tag = Zeroizing::new(proof::mac(self, &[PURPOSE_ID_LABEL, &length, purpose]));
+        Ok(PeerId::of(&*tag))
     }
 }
 

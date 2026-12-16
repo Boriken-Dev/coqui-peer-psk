@@ -49,7 +49,15 @@ def proof(side, key, c, s, purpose, binding):
 key = b"test-key"
 c = bytes(range(16))
 s = bytes(range(16, 32))
-key_id = hashlib.sha256(mac(key, b"coqui-peer-psk v1 key id")).hexdigest()
+
+
+def key_id(purpose):
+    if not purpose:
+        tag = mac(key, b"coqui-peer-psk v1 key id")
+    else:
+        tag = mac(key, b"coqui-peer-psk v1 purpose id", struct.pack(">I", len(purpose)), purpose)
+    return "sha256:" + hashlib.sha256(tag).hexdigest()
+
 
 runs = []
 for name, purpose, binding in [
@@ -67,6 +75,7 @@ for name, purpose, binding in [
             "name": name,
             "purpose": purpose.hex(),
             "binding": binding.hex(),
+            "key_id": key_id(purpose),
             "messages": [m.hex() for m in messages],
         }
     )
@@ -78,7 +87,6 @@ with open(out_dir + "/exchange.json", "w", encoding="utf-8", newline="\n") as ha
             "key": key.hex(),
             "client_nonce": c.hex(),
             "server_nonce": s.hex(),
-            "key_id": "sha256:" + key_id,
             "runs": runs,
         },
         handle,

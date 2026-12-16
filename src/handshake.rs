@@ -48,6 +48,7 @@ struct Config {
     random: Random,
     purpose: Vec<u8>,
     outside: Vec<Outside>,
+    id: coqui_peer::PeerId,
     /// The nonces of the client handshakes this method has started and not yet ended.
     outstanding: Mutex<Vec<[u8; NONCE_LEN]>>,
 }
@@ -143,7 +144,7 @@ impl PskBuilder {
     /// [`Error::OutsideProfile`] when the key is outside a profile that refuses,
     /// [`Error::TooLong`] for a purpose of 4 GiB or more.
     pub fn build(self) -> Result<Psk, Error> {
-        checked_len(self.purpose.len())?;
+        let id = self.key.peer_id_for(&self.purpose)?;
         let outside = self.profile.outside(&self.key)?;
         Ok(Psk(Arc::new(Config {
             key: self.key,
@@ -151,6 +152,7 @@ impl PskBuilder {
             random: self.random.unwrap_or_else(random),
             purpose: self.purpose,
             outside,
+            id,
             outstanding: Mutex::new(Vec::new()),
         })))
     }
@@ -177,10 +179,11 @@ impl Psk {
         }
     }
 
-    /// The id both peers have: the key's [`peer_id`](PskKey::peer_id).
+    /// The id both peers have: the key's [`peer_id_for`](PskKey::peer_id_for) the purpose, which is
+    /// the key's [`peer_id`](PskKey::peer_id) when there is none.
     #[must_use]
     pub fn peer_id(&self) -> coqui_peer::PeerId {
-        self.0.key.peer_id()
+        self.0.id
     }
 
     /// The purpose mixed into every proof; empty when there is none.
@@ -447,7 +450,7 @@ impl Handshake for PskHandshake {
         }
         let session = self.result.ok_or(Error::State)?;
         Ok(Established {
-            peer: self.config.key.peer_id(),
+            peer: self.config.id,
             key: None,
             session,
         })

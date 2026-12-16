@@ -226,3 +226,24 @@ fn builder_methods_are_chained_and_the_random_source_is_used() {
     let mut listening = failing.respond(None).unwrap();
     assert!(matches!(listening.receive(&first), Err(Error::Random)));
 }
+
+#[test]
+fn the_id_follows_the_purpose_and_stays_the_keys_without_one() {
+    let key = strong_key();
+    assert_eq!(key.peer_id_for(b"").unwrap(), key.peer_id());
+    let (a, b) = (
+        key.peer_id_for(b"sync").unwrap(),
+        key.peer_id_for(b"chat").unwrap(),
+    );
+    assert!(a != key.peer_id() && b != key.peer_id() && a != b);
+    assert_eq!(a, key.peer_id_for(b"sync").unwrap());
+
+    let with = |purpose: &[u8]| builder(&key).purpose(purpose).build().unwrap();
+    assert_eq!(with(b"").peer_id(), key.peer_id());
+    assert_eq!(with(b"sync").peer_id(), a);
+    let result = run(&with(b"sync"), &with(b"sync"));
+    assert_eq!(result.dialer.unwrap().peer, a);
+    assert_eq!(result.listener.unwrap().peer, a);
+    // A purpose of one byte more is another id, so a prefix is not the same peer.
+    assert_ne!(key.peer_id_for(b"syn").unwrap(), a);
+}

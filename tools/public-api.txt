@@ -85,6 +85,7 @@ pub fn coqui_peer_psk::PskKey::generate() -> core::result::Result<Self, coqui_pe
 pub fn coqui_peer_psk::PskKey::generate_with(&coqui_peer::random::Random) -> core::result::Result<Self, coqui_peer_psk::Error>
 pub fn coqui_peer_psk::PskKey::new(&[u8]) -> core::result::Result<Self, coqui_peer_psk::Error>
 pub fn coqui_peer_psk::PskKey::peer_id(&self) -> coqui_peer::id::PeerId
+pub fn coqui_peer_psk::PskKey::peer_id_for(&self, &[u8]) -> core::result::Result<coqui_peer::id::PeerId, coqui_peer_psk::Error>
 impl core::fmt::Debug for coqui_peer_psk::PskKey
 pub fn coqui_peer_psk::PskKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl zeroize::ZeroizeOnDrop for coqui_peer_psk::PskKey
@@ -98,6 +99,7 @@ pub const coqui_peer_psk::MAX_HANDSHAKE_MESSAGE: usize
 pub const coqui_peer_psk::METHOD: &str
 pub const coqui_peer_psk::NONCE_LEN: usize
 pub const coqui_peer_psk::PROOF_LEN: usize
+pub const coqui_peer_psk::PURPOSE_ID_LABEL: &[u8]
 pub const coqui_peer_psk::SERVER_LABEL: &[u8]
 pub fn coqui_peer_psk::client_proof(&coqui_peer_psk::PskKey, &[u8; 16], &[u8; 16]) -> [u8; 32]
 pub fn coqui_peer_psk::proof(coqui_peer_psk::Side, &coqui_peer_psk::PskKey, &[u8; 16], &[u8; 16]) -> [u8; 32]

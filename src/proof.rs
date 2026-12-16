@@ -22,6 +22,8 @@ pub const BOUND_SERVER_LABEL: &[u8] = b"coqui-peer-psk v1 server";
 pub const BOUND_CLIENT_LABEL: &[u8] = b"coqui-peer-psk v1 client";
 /// What the key's id is the hash of an HMAC of.
 pub const KEY_ID_LABEL: &[u8] = b"coqui-peer-psk v1 key id";
+/// What the key's id is the hash of an HMAC of when a purpose is given.
+pub const PURPOSE_ID_LABEL: &[u8] = b"coqui-peer-psk v1 purpose id";
 
 /// Whose proof: the one a server makes, or the one a client makes.
 ///

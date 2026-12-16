@@ -86,7 +86,11 @@ A pre-shared key has no public key, so the id names the key:
 id = "sha256:" || hex(SHA-256(HMAC-SHA256(key, "coqui-peer-psk v1 key id")))
 ```
 
-Every holder of the key has this id, on both ends of a run, so `Established::peer` is the same value on both sides. The id
+With a purpose the id is `sha256:` and the hex SHA-256 of `HMAC-SHA256(key, "coqui-peer-psk v1 purpose id" || u32be(len(purpose))
+|| purpose)`, so one key used for two purposes is two peers; with none it is the id above, which is what a guatiao-compatible run
+reports. The binding is per connection and not in the id.
+
+Every holder of the key and purpose has this id, on both ends of a run, so `Established::peer` is the same value on both sides. The id
 does not contain the key and is not a hash of it, but a key that a person chose can be guessed against it, as against any
 proof on the wire. `Established::key` is `None`: there is no public key material for a `TrustStore`, and the crate neither
 pairs nor stores peers.

@@ -67,14 +67,17 @@ impl PskKey {
     pub fn generate() -> Result<PskKey, Error>;               // GENERATED_KEY_BYTES (32) from the operating system's generator
     pub fn generate_with(&Random) -> Result<PskKey, Error>;
     pub fn byte_len(&self) -> usize;  pub fn as_bytes(&self) -> &[u8];   // the secret itself
-    pub fn peer_id(&self) -> PeerId;
+    pub fn peer_id(&self) -> PeerId;                          // the bare key's id
+    pub fn peer_id_for(&self, purpose: &[u8]) -> Result<PeerId, Error>;   // peer_id when empty; TooLong
 }
 pub const GENERATED_KEY_BYTES: usize = 32;
 ```
 
 A key is never empty (`Profile::check_key` refuses a key of no bytes whatever the profile says) and is zeroed when dropped, with every copy this crate made; a slice the
 caller passed stays in the caller's memory. `peer_id` is `sha256:` and the hex SHA-256 of `HMAC-SHA256(key, "coqui-peer-psk v1
-key id")`: the same for every holder, never the key and not a bare hash of it. It names the key, not a machine: a PSK cannot
+key id")`: the same for every holder, never the key and not a bare hash of it. `Psk::peer_id` and `Established::peer` use `peer_id_for(purpose)`: with a purpose the id is `sha256:` of `HMAC-SHA256(key,
+"coqui-peer-psk v1 purpose id" || u32be(len) || purpose)`, so one key used for two purposes is two peers, and with none it is the
+bare key's id (the guatiao-compatible form is unaffected). It names the key, not a machine: a PSK cannot
 tell holders apart. Anyone who sees the id can still test guesses at a weak key. How a key is stored and delivered is the
 host's (a secret provider, a file the host reads); `as_bytes` is for that.
 
