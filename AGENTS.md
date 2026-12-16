@@ -60,7 +60,7 @@ whether `bind` was given a non-empty value.
 ## The key (`coqui_peer_psk::PskKey`)
 
 ```rust
-pub struct PskKey;                               // Clone, Debug = "PskKey(<redacted>)", ZeroizeOnDrop; no PartialEq, Display or serde
+pub struct PskKey;                               // Clone, Debug = "PskKey(<redacted>)", ZeroizeOnDrop; no Zeroize (it would empty the key), PartialEq, Display or serde
 impl PskKey {
     pub fn new(bytes: &[u8]) -> Result<PskKey, Error>;        // copies; EmptyKey
     pub fn from_vec(bytes: Vec<u8>) -> Result<PskKey, Error>; // takes it; EmptyKey
@@ -72,7 +72,7 @@ impl PskKey {
 pub const GENERATED_KEY_BYTES: usize = 32;
 ```
 
-A key is never empty (a profile cannot allow one) and is zeroed when dropped, with every copy this crate made; a slice the
+A key is never empty (`Profile::check_key` refuses a key of no bytes whatever the profile says) and is zeroed when dropped, with every copy this crate made; a slice the
 caller passed stays in the caller's memory. `peer_id` is `sha256:` and the hex SHA-256 of `HMAC-SHA256(key, "coqui-peer-psk v1
 key id")`: the same for every holder, never the key and not a bare hash of it. It names the key, not a machine: a PSK cannot
 tell holders apart. Anyone who sees the id can still test guesses at a weak key. How a key is stored and delivered is the

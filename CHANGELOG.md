@@ -29,3 +29,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Reflection guard.** A `Psk` refuses (`Error::Malformed`) an offer that carries the nonce of one of its own client
   handshakes still under way, so a connection redirected to the dialing host's own listener fails in process. Another
   process is not covered: name the server in the purpose, or use a key for each direction (`PROTOCOL.md`, "Reflection").
+- **A key is never empty.** `PskKey` no longer implements `Zeroize` (calling it emptied the key; it still clears itself when
+  dropped), and `Profile::check_key` returns `Error::EmptyKey` for a key of no bytes whatever `min_key_bytes` or `OnOutside` say.

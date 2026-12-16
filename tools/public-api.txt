@@ -87,8 +87,6 @@ pub fn coqui_peer_psk::PskKey::new(&[u8]) -> core::result::Result<Self, coqui_pe
 pub fn coqui_peer_psk::PskKey::peer_id(&self) -> coqui_peer::id::PeerId
 impl core::fmt::Debug for coqui_peer_psk::PskKey
 pub fn coqui_peer_psk::PskKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl zeroize::Zeroize for coqui_peer_psk::PskKey
-pub fn coqui_peer_psk::PskKey::zeroize(&mut self)
 impl zeroize::ZeroizeOnDrop for coqui_peer_psk::PskKey
 pub const coqui_peer_psk::BOUND_CLIENT_LABEL: &[u8]
 pub const coqui_peer_psk::BOUND_SERVER_LABEL: &[u8]

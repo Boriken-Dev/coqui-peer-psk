@@ -98,8 +98,14 @@ impl Profile {
     ///
     /// # Errors
     ///
-    /// [`Error::OutsideProfile`] under [`OnOutside::Refuse`].
+    /// [`Error::OutsideProfile`] under [`OnOutside::Refuse`]. [`Error::EmptyKey`] for a key with no
+    /// bytes, whatever the profile says.
     pub fn check_key(&self, key: &PskKey) -> Result<Option<Outside>, Error> {
+        // A key with no bytes makes a proof anyone can compute: no profile admits it, however it is
+        // edited.
+        if key.byte_len() == 0 {
+            return Err(Error::EmptyKey);
+        }
         if key.byte_len() >= self.min_key_bytes {
             return Ok(None);
         }
@@ -117,5 +123,31 @@ impl Profile {
 
     pub(crate) fn outside(&self, key: &PskKey) -> Result<Vec<Outside>, Error> {
         Ok(self.check_key(key)?.into_iter().collect())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{OnOutside, Profile};
+    use crate::error::Error;
+    use crate::key::PskKey;
+
+    // No public constructor makes an empty key; this one is for the case the check exists for.
+    #[test]
+    fn no_profile_admits_a_key_with_no_bytes() {
+        let empty = PskKey::empty_for_test();
+        for on_outside in [OnOutside::Refuse, OnOutside::Report] {
+            for min_key_bytes in [0, 1, 16] {
+                let profile = Profile {
+                    min_key_bytes,
+                    on_outside,
+                    ..Profile::default()
+                };
+                assert!(
+                    matches!(profile.check_key(&empty), Err(Error::EmptyKey)),
+                    "{on_outside:?} {min_key_bytes}"
+                );
+            }
+        }
     }
 }

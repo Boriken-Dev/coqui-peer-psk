@@ -2,7 +2,7 @@ use alloc::vec::Vec;
 use core::fmt;
 
 use coqui_peer::{PeerId, Random};
-use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
+use zeroize::{ZeroizeOnDrop, Zeroizing};
 
 use crate::error::Error;
 use crate::proof::{self, KEY_ID_LABEL};
@@ -102,10 +102,29 @@ impl fmt::Debug for PskKey {
     }
 }
 
-impl Zeroize for PskKey {
-    fn zeroize(&mut self) {
-        self.0.zeroize();
+// The bytes are in a `Zeroizing`, which clears them on drop. There is no public `Zeroize`: it would
+// empty the key, and a key is never empty.
+impl ZeroizeOnDrop for PskKey {}
+
+#[cfg(test)]
+impl PskKey {
+    /// A key with no bytes, which no public constructor makes.
+    pub(crate) fn empty_for_test() -> Self {
+        Self(Zeroizing::new(Vec::new()))
     }
 }
 
-impl ZeroizeOnDrop for PskKey {}
+#[cfg(test)]
+mod tests {
+    use zeroize::Zeroizing;
+
+    use super::PskKey;
+
+    // The bytes are in a `Zeroizing`: a marker trait on the key alone would not say so.
+    #[test]
+    fn the_bytes_are_held_in_a_zeroizing_vector() {
+        fn zeroizing(_: &Zeroizing<Vec<u8>>) {}
+        let key = PskKey::new(b"k").unwrap();
+        zeroizing(&key.0);
+    }
+}
