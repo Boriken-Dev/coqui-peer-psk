@@ -11,7 +11,7 @@ crate computes it for callers that keep their own framing. See the
 [wire protocol](https://github.com/Boriken-Dev/coqui-peer-psk/blob/main/PROTOCOL.md).
 
 > **Status: unreleased.** The wire and the API may change at any commit. **This method authenticates a key and does not
-> protect the channel.** It encrypts nothing: its output is [`Plaintext`], and what follows the handshake travels as the
+> protect the channel.** It encrypts nothing: its output is `Plaintext`, and what follows the handshake travels as the
 > caller sends it. Without a channel binding a relay can pass the three messages between two honest peers and own the
 > connection, so use it under an encrypted transport, bound to it with `PskHandshake::bind`. **Random keys only
 > (`PskKey::generate`), not a password of any length.** Anyone who watches a run, or sends one 18-byte message to a server,
@@ -23,10 +23,10 @@ crate computes it for callers that keep their own framing. See the
 - **Three messages, message-framed**: the client sends a 16-byte nonce, the server answers with its own and its proof, the
   client checks that proof before it makes its own, and sends it.
 - **Guatiao's proof**: `HMAC-SHA256(key, label || client_nonce || server_nonce)`, the whole 32 bytes, with the labels
-  `guatiao-remote server` and `guatiao-remote client`. [`server_proof`], [`client_proof`] and a constant-time [`verify`] are
+  `guatiao-remote server` and `guatiao-remote client`. `server_proof`, `client_proof` and a constant-time `verify` are
   pure functions, tested against guatiao's recorded vectors.
-- **A key that stays secret**: [`PskKey`] is never empty, is zeroed when dropped and never shows in `Debug`.
-- **A profile, not a hard-coded limit**: how short a key may be is a named, editable [`Profile`], and a key outside it is
+- **A key that stays secret**: `PskKey` is never empty, is zeroed when dropped and never shows in `Debug`.
+- **A profile, not a hard-coded limit**: how short a key may be is a named, editable `Profile`, and a key outside it is
   refused or reported as data.
 - **The id is the key's, not a machine's**: every holder of a key has the id `sha256:` of an HMAC of it, never the key itself.
 - **Purpose and channel binding**: an optional application label and a value from the caller's transport go into the proof, per
@@ -66,22 +66,22 @@ impl MessageTransport for Pipe {
     }
 }
 
-# fn main() -> Result<(), Box<dyn std::error::Error>> {
-// Both ends are given the same random key, by whatever means the host keeps secrets.
-let key = PskKey::generate()?;
-let dialing = Psk::builder(key.clone()).build()?;
-let listening = Psk::builder(key.clone()).build()?;
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // Both ends are given the same random key, by whatever means the host keeps secrets.
+    let key = PskKey::generate()?;
+    let dialing = Psk::builder(key.clone()).build()?;
+    let listening = Psk::builder(key.clone()).build()?;
 
-let ((to_server, at_server), (to_client, at_client)) = (channel(), channel());
-let serving = thread::spawn(move || {
-    drive_messages(listening.respond(None).unwrap(), &mut Pipe(to_client, at_server)).unwrap()
-});
-let near = drive_messages(dialing.initiate()?, &mut Pipe(to_server, at_client))?;
-let far = serving.join().unwrap();
-assert_eq!(near.peer, key.peer_id());
-assert_eq!(far.peer, key.peer_id());
-# Ok(())
-# }
+    let ((to_server, at_server), (to_client, at_client)) = (channel(), channel());
+    let serving = thread::spawn(move || {
+        drive_messages(listening.respond(None).unwrap(), &mut Pipe(to_client, at_server)).unwrap()
+    });
+    let near = drive_messages(dialing.initiate()?, &mut Pipe(to_server, at_client))?;
+    let far = serving.join().unwrap();
+    assert_eq!(near.peer, key.peer_id());
+    assert_eq!(far.peer, key.peer_id());
+    Ok(())
+}
 ```
 
 ## API overview

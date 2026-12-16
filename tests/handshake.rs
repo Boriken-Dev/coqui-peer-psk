@@ -211,7 +211,7 @@ fn a_recorded_answer_replays_only_to_the_client_that_sent_that_nonce() {
 }
 
 #[test]
-fn a_clients_first_message_reflected_to_it_is_refused() {
+fn a_clients_own_first_message_is_not_an_answer() {
     let key = strong_key();
     let mut dialing = method(&key).initiate().unwrap();
     let first = dialing.transmit().unwrap().unwrap();
@@ -219,7 +219,7 @@ fn a_clients_first_message_reflected_to_it_is_refused() {
 }
 
 #[test]
-fn a_servers_answer_reflected_to_it_is_refused() {
+fn a_servers_own_answer_is_not_an_offer_confirmation() {
     let key = strong_key();
     let mut listening = server_of(&key);
     listening.receive(&offer(&key)).unwrap();

@@ -73,7 +73,8 @@ impl PskKey {
 pub const GENERATED_KEY_BYTES: usize = 32;
 ```
 
-A key is never empty (`Profile::check_key` refuses a key of no bytes whatever the profile says) and is zeroed when dropped, with every copy this crate made; a slice the
+Not every copy is wiped: the HMAC implementation leaves the key-xor-pad block (and the hash of a key over 64 bytes) in stack memory it
+does not clear. A key is never empty (`Profile::check_key` refuses a key of no bytes whatever the profile says) and is zeroed when dropped, with every copy this crate made; a slice the
 caller passed stays in the caller's memory. `peer_id` is `sha256:` and the hex SHA-256 of `HMAC-SHA256(key, "coqui-peer-psk v1
 key id")`: the same for every holder, never the key and not a bare hash of it. `Psk::peer_id` and `Established::peer` use `peer_id_for(purpose)`: with a purpose the id is `sha256:` of `HMAC-SHA256(key,
 "coqui-peer-psk v1 purpose id" || u32be(len) || purpose)`, so one key used for two purposes is two peers, and with none it is the
@@ -120,8 +121,11 @@ set.
 
 ## Purpose and channel binding
 
+**Set a purpose unless the peer is guatiao**: the guatiao-compatible form has no domain separation of its own.
+
 `PskBuilder::purpose(bytes)` and `PskHandshake::bind(bytes)` mix an application label (`"example.org file sync"`) and a value both
-ends read from their transport (a TLS exporter value, Noise's handshake hash) into both proofs, each as a length-prefixed field,
+ends read from their transport (a TLS exporter value, Noise's handshake hash; an exporter is a binding on TLS 1.3, or on TLS 1.2 only with the extended master
+secret, RFC 9266 / RFC 7627) into both proofs, each as a length-prefixed field,
 and never send them. Both ends must give the same bytes or the run fails with `Error::BadProof`; empty is none, and a present value is
 never confused with none. **With either set the proofs are not guatiao's** (PROTOCOL.md has the encoding): a run that sets one does not
 interoperate with a peer that does not, nor with guatiao's own handshake. The binding belongs to one handshake, so one `Psk`

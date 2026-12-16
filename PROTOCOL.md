@@ -62,7 +62,9 @@ A side may be given a **binding**: bytes both ends can read from the transport t
 Noise's handshake hash. It is mixed into both proofs and never sent. The empty string means none; a present binding of any
 bytes, including four zero bytes, differs from none. A relay joining two channels, each end reading its own channel's value,
 cannot pass the messages along: the values differ and no message it can build verifies. A binding binds the proof to a
-channel, not the channel to anyone: it helps only when each end reads the value from the channel it terminates itself.
+channel, not the channel to anyone: it helps only when each end reads the value from the channel it terminates itself. A TLS
+exporter value is such a value on TLS 1.3, or on TLS 1.2 only with the extended master secret (RFC 9266, RFC 7627); without it two
+connections can share a value (the triple-handshake attack) and the binding proves nothing.
 
 ## Order of checks
 

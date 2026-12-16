@@ -15,7 +15,8 @@ pub(crate) const ANSWER: u8 = 2;
 pub(crate) const CONFIRM: u8 = 3;
 
 /// The longest message this crate reads: the server's answer. Every message has exactly one
-/// length, so a stranger's declared length costs nothing.
+/// length, and one longer than this is refused first. `coqui-peer`'s drivers read a frame of up to
+/// 1 MiB before it reaches the handshake; a host that reads its own frames can cap them here.
 pub const MAX_HANDSHAKE_MESSAGE: usize = 2 + NONCE_LEN + PROOF_LEN;
 
 /// `01`, the tag, then `body` parts.
