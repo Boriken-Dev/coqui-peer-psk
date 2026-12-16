@@ -1,0 +1,59 @@
+{
+  "description": "Exchanges of coqui-peer-psk v1 from fixed nonces, written by Python's hmac. Each is three messages: client, server, client. The profile is the one that accepts a key of any length.",
+  "key": "746573742d6b6579",
+  "client_nonce": "000102030405060708090a0b0c0d0e0f",
+  "server_nonce": "101112131415161718191a1b1c1d1e1f",
+  "key_id": "sha256:e0f972ae9d9fbfcb4792822c215b3847f71125a0f696cdf2b56c13bc3e7032ac",
+  "runs": [
+    {
+      "name": "guatiao-compatible",
+      "purpose": "",
+      "binding": "",
+      "messages": [
+        "0101000102030405060708090a0b0c0d0e0f",
+        "0102101112131415161718191a1b1c1d1e1f60f3aa2be8eccb2a75c9353981f9a5fe15421d41cf27536389bf8611fd420ca5",
+        "0103fa4d27bd37bec61e5e789f7aecdd9bba610a6cd7186a02fa3b9ee76b55ff0edf"
+      ]
+    },
+    {
+      "name": "purpose",
+      "purpose": "6578616d706c652e6f72672066696c652073796e63",
+      "binding": "",
+      "messages": [
+        "0101000102030405060708090a0b0c0d0e0f",
+        "0102101112131415161718191a1b1c1d1e1f4ed2ada1e1f6b6fbd65674ceb8971379cb70d9da485b70d12526c2f6f6e6f5e1",
+        "0103e46f7069a94eb0276476d127e41d756db57d1224c1ec644db9d332e6bd6732ad"
+      ]
+    },
+    {
+      "name": "binding",
+      "purpose": "",
+      "binding": "6120544c53206578706f727465722076616c75652c203332206279746573206f66206974",
+      "messages": [
+        "0101000102030405060708090a0b0c0d0e0f",
+        "0102101112131415161718191a1b1c1d1e1f32e8e813268c3d03f0930fdef4f0bd8676c11622658bc483868168c43270677c",
+        "0103b8228a80e24466a7daa2b7bad021eb0c5f14122f221d7c90ecebd147d9128ece"
+      ]
+    },
+    {
+      "name": "purpose and binding",
+      "purpose": "6578616d706c652e6f72672066696c652073796e63",
+      "binding": "6120544c53206578706f727465722076616c75652c203332206279746573206f66206974",
+      "messages": [
+        "0101000102030405060708090a0b0c0d0e0f",
+        "0102101112131415161718191a1b1c1d1e1f1eb1db5e063fc4728e399d913c062759c5803914bd7e9224ab1e332e089ae390",
+        "010365eec1d737c286d1afb966fc5436fcdae0dc855a1f22cffee42b17edbe049da5"
+      ]
+    },
+    {
+      "name": "a binding of four zero bytes",
+      "purpose": "",
+      "binding": "00000000",
+      "messages": [
+        "0101000102030405060708090a0b0c0d0e0f",
+        "0102101112131415161718191a1b1c1d1e1f3a91c1ac8f5c138bfa2ea3422c80bd9ff64b5f55927bda2d875c037c4aacb896",
+        "01031df71e77c611f6c9f374ed1505619d53119698e132dc8cb61d4762ab7646e2f3"
+      ]
+    }
+  ]
+}

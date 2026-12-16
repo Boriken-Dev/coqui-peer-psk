@@ -1,0 +1,31 @@
+{
+  "source": "crates/guatiao-source-remote/tests/vectors/remote.json, the \"proofs\" section, copied unchanged",
+  "guatiao_revision": "f6e75501a038c5fcf9bb6dd2cbff12a38816c875",
+  "description": "HMAC-SHA256 over the key, of the label, the client's nonce and the server's, as guatiao's trusted handshake sends it.",
+  "proofs": [
+    {
+      "name": "server's proof",
+      "key": "746573742d6b6579",
+      "label": "guatiao-remote server",
+      "client": "000102030405060708090a0b0c0d0e0f",
+      "server": "101112131415161718191a1b1c1d1e1f",
+      "hex": "60f3aa2be8eccb2a75c9353981f9a5fe15421d41cf27536389bf8611fd420ca5"
+    },
+    {
+      "name": "client's proof",
+      "key": "746573742d6b6579",
+      "label": "guatiao-remote client",
+      "client": "000102030405060708090a0b0c0d0e0f",
+      "server": "101112131415161718191a1b1c1d1e1f",
+      "hex": "fa4d27bd37bec61e5e789f7aecdd9bba610a6cd7186a02fa3b9ee76b55ff0edf"
+    },
+    {
+      "name": "a key longer than a block",
+      "key": "6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b",
+      "label": "guatiao-remote server",
+      "client": "000102030405060708090a0b0c0d0e0f",
+      "server": "101112131415161718191a1b1c1d1e1f",
+      "hex": "098061720f5d5b37d91704034111a484d429b5a94c23d70b74aeda1e985343f8"
+    }
+  ]
+}
